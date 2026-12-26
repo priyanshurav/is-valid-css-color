@@ -28,6 +28,8 @@ yarn add is-valid-css-color
 bun add is-valid-css-color
 ```
 
+Upgrading from v2? See the [v3 migration guide](https://github.com/priyanshurav/is-valid-css-color/releases/tag/v3.0.0).
+
 ## Usage
 
 ### ESM
@@ -39,7 +41,6 @@ isValidCssColor('rebeccapurple'); // true
 isValidCssColor('#ff0000ff'); // true
 isValidCssColor('rgb(255 0 0 / 50%)'); // true
 isValidCssColor('not-a-color'); // false
-isValidCssColor(null); // false
 ```
 
 ### CommonJS
@@ -52,7 +53,7 @@ const { isValidCssColor } = require('is-valid-css-color');
 
 ### `isValidCssColor(color: string): boolean`
 
-Returns `true` if the string is a valid CSS color in any supported format, and `false` otherwise, including for non-string input.
+Returns `true` if `color` is a valid CSS color string in any supported format, and `false` otherwise, including for non-string input.
 
 ### Per-format validators
 
@@ -71,7 +72,7 @@ All validators accept a `string` and return a `boolean`.
 
 | Format             | Validator              | Example                                      |
 | ------------------ | ---------------------- | -------------------------------------------- |
-| Color keywords     | `isValidColorKeyword`  | `red`, `rebeccapurple`, `transparent`        |
+| Color keywords     | `isValidColorKeyword`  | `red`, `currentColor`, `CanvasText`          |
 | Hex                | `isValidHex`           | `#f00`, `#f00f`, `#ff0000`, `#ff0000ff`      |
 | `rgb()` / `rgba()` | `isValidRgb`           | `rgb(255, 0, 0)`, `rgb(255 0 0 / 50%)`       |
 | `hsl()` / `hsla()` | `isValidHsl`           | `hsl(0, 100%, 50%)`, `hsl(0 100% 50% / 0.5)` |
@@ -82,26 +83,11 @@ All validators accept a `string` and return a `boolean`.
 | `oklch()`          | `isValidOklch`         | `oklch(0.63 0.26 29)`                        |
 | `color()`          | `isValidColorNotation` | `color(display-p3 1 0 0)`                    |
 
+> **Note:** `isValidColorKeyword` (and therefore `isValidCssColor`) also accepts `transparent`, `currentColor`, and system colors like `CanvasText`, because they are valid color keywords in the CSS spec.
+
 ### Legacy vs modern syntax
 
-`rgb()` and `hsl()` support both syntaxes. All other functions are modern-only.
-
-**Legacy** (comma-separated): no `none`, alpha as a bare number or percentage.
-
-```ts
-isValidCssColor('rgb(255, 0, 0)');
-isValidCssColor('rgba(255, 0, 0, 0.5)');
-isValidCssColor('hsl(0, 100%, 50%)');
-isValidCssColor('hsla(0, 100%, 50%, 0.5)');
-```
-
-**Modern** (space-separated): `none` allowed in any channel, alpha after `/`.
-
-```ts
-isValidCssColor('rgb(255 0 0)');
-isValidCssColor('rgb(255 0 0 / 50%)');
-isValidCssColor('hsl(none 100% 50% / 0.5)');
-```
+Only `rgb()`/`rgba()` and `hsl()`/`hsla()` accept the legacy comma-separated syntax, which doesn't allow `none`. All other functions use the modern space-separated syntax.
 
 ### `color()` color spaces
 
@@ -112,15 +98,28 @@ isValidCssColor('color(srgb 1 0 0)');
 isValidCssColor('color(prophoto-rgb 0.9 0.1 0.1 / 80%)');
 ```
 
-## Limitations
+## Scope
 
-This library is designed for high-performance validation of static, literal color strings only. It does not support:
+This library validates static, literal color strings. Out-of-scope features include:
 
-- Dynamic CSS constructs (`calc()`, `var()`)
-- Color manipulation functions (`color-mix()`, `light-dark()`, relative color syntax)
+- Dynamic constructs (`var()`, `env()`)
+- CSS math functions (`calc()`, `min()`, `max()`)
+- Color manipulation (`color-mix()`, `light-dark()`, relative color syntax)
+- CSS-wide keywords (`inherit`, `unset`, `initial`)
 - Strings containing inline CSS comments (e.g., `rgb(255 /* red */ 0 0)`)
 - CSS escape sequences (e.g., `\72 gb(255 0 0)`)
 - Custom color spaces
+
+## Why not `CSS.supports()`?
+
+`CSS.supports('color', value)` asks whether a browser would accept the value for the `color` property, which is looser than asking whether it's a valid color string. It returns `true` for:
+
+- **CSS-wide keywords** like `inherit`, `unset`, `initial`, which every property accepts
+- **Variables** like `var(--brand)`, which are only resolved later, at computed-value time
+- **Comments** like `rgb(255 /* red */ 0 0)`, which the parser strips
+- **Unclosed parentheses** like `rgb(1 2 3`, which the parser closes at end of input
+
+This library rejects all of these. `CSS.supports()` also varies by browser and isn't available in Node, while this library returns the same result in any runtime.
 
 ## License
 
