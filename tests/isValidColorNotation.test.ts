@@ -118,6 +118,7 @@ describe('isValidColorNotation()', () => {
       assert.equal(isValidColorNotation('color(srgb.5 .5 .5)'), true);
       assert.equal(isValidColorNotation('color(srgb+1 2 3)'), true);
       assert.equal(isValidColorNotation('color(srgb-linear.5 .5 .5)'), true);
+      assert.equal(isValidColorNotation('color(display-p3-linear.5 .5 .5)'), true);
     });
 
     it('rejects glued tokens that merge into a single token', () => {
@@ -125,6 +126,7 @@ describe('isValidColorNotation()', () => {
       assert.equal(isValidColorNotation('color(srgb-1 2 3)'), false);
       assert.equal(isValidColorNotation('color(srgb1%2%3%)'), false);
       assert.equal(isValidColorNotation('color(xyz-d50-1 2 3)'), false);
+      assert.equal(isValidColorNotation('color(display-p3-1 0 0)'), false);
       assert.equal(isValidColorNotation('color(srgb 1%%2%3%)'), false);
     });
 

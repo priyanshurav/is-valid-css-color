@@ -217,7 +217,6 @@ describe('isValidLab()', () => {
     it('rejects misplaced none keywords', () => {
       assert.equal(isValidLab('lab(none 40)'), false);
       assert.equal(isValidLab('lab(none, 40, 30)'), false);
-      assert.equal(isValidLab('lab(none 40)'), false);
       assert.equal(isValidLab('lab(none% 40 30)'), false);
       assert.equal(isValidLab('lab(50 none% 30)'), false);
       assert.equal(isValidLab('lab(50 40 none%)'), false);

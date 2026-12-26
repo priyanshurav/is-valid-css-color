@@ -147,6 +147,13 @@ describe('isValidRgb()', () => {
       assert.equal(isValidRgb('rgb(1.5.5.5)'), true);
     });
 
+    it('validates scientific notation directly followed by a decimal channel', () => {
+      assert.equal(isValidRgb('rgb(1e2.5 0)'), true);
+      assert.equal(isValidRgb('rgb(1e2.5.5)'), true);
+      assert.equal(isValidRgb('rgb(1e-2.5 0 / .5)'), true);
+      assert.equal(isValidRgb('rgb(1e2. 0)'), false);
+    });
+
     it('validates none directly followed by a sign or decimal point', () => {
       assert.equal(isValidRgb('rgb(none+1+2)'), true);
       assert.equal(isValidRgb('rgb(none.5.5)'), true);
