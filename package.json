@@ -87,8 +87,8 @@
   "devEngines": {
     "packageManager": {
       "name": "pnpm",
-      "version": "11.9.0",
-      "onFail": "error"
+      "version": "^12.31.0",
+      "onFail": "download"
     },
     "runtime": {
       "name": "node",
